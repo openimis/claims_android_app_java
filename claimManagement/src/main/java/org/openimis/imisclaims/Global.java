@@ -59,11 +59,15 @@ import javax.crypto.spec.SecretKeySpec;
 
 import static org.openimis.imisclaims.BuildConfig.RAR_PASSWORD;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 import org.openimis.imisclaims.tools.Log;
+import org.openimis.imisclaims.network.util.PersistentCookieJar;
 
 public class Global extends Application {
     private static final String SHPREF_NAME = "SHPref";
     private static final String SHPREF_LANGUAGE = "language";
+    private static final String SHPREF_DARK_MODE = "night";
     private static final String DEFAULT_LANGUAGE_CODE = "en";
     private static final String SHPREF_CSRF = "csrfToken";
     private static Global instance;
@@ -76,6 +80,7 @@ public class Global extends Application {
     private static final String _DefaultRarPassword = RAR_PASSWORD;
     private Token JWTToken;
     private String[] permissions;
+    private PersistentCookieJar cookieJar;
 
     public static boolean isRunningTest() {
         try {
@@ -129,6 +134,14 @@ public class Global extends Application {
         UserId = userId;
     }
 
+    public void setCookieJar(PersistentCookieJar jar) {
+        this.cookieJar = jar;
+    }
+
+    public PersistentCookieJar getCookieJar() {
+        return cookieJar;
+    }
+    
     public void setOfficerName(String officerName) {
         OfficerName = officerName;
     }
@@ -153,10 +166,20 @@ public class Global extends Application {
     }
 
     public boolean isLoggedIn() {
-        boolean isLoggedIn = getJWTToken().isTokenValidJWT();
+        long expiry = getDefaultSharedPreferences()
+                .getLong("session_expiry", 0);
+
+        boolean isLoggedIn = getJWTToken().isTokenValidJWT()
+                && expiry > System.currentTimeMillis();
+
         if (!isLoggedIn) {
             getJWTToken().clearToken();
+
+            if (cookieJar != null) {
+                cookieJar.clear();
+            }
         }
+
         return isLoggedIn;
     }
 
@@ -337,6 +360,23 @@ public class Global extends Application {
         SharedPreferences sp = getDefaultSharedPreferences();
         SharedPreferences.Editor editor = sp.edit();
         editor.putString(SHPREF_LANGUAGE, languageCode);
+        editor.apply();
+    }
+
+    public void getDarkMode () {
+        SharedPreferences sp = getDefaultSharedPreferences();
+        boolean dark_mode = sp.getBoolean(SHPREF_DARK_MODE, false);
+        if(dark_mode){
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        }
+    }
+
+    public void setDarkMode(boolean darkMode){
+        SharedPreferences sp = getDefaultSharedPreferences();
+        SharedPreferences.Editor editor = sp.edit();
+        editor.putBoolean(SHPREF_DARK_MODE, darkMode);
         editor.apply();
     }
 }

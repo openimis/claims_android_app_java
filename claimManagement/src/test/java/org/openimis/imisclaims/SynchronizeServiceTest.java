@@ -130,6 +130,10 @@ public class SynchronizeServiceTest {
                 new PostNewClaims.Result("claim123", PostNewClaims.Result.Status.REJECTED, "Claim rejected");
 
         when(sqlHandler.getClaimUUIDForCode("claim123")).thenReturn("uuid123");
+        // setUp() stubs getString(anyInt()) to return "Error message" for every
+        // resource id. The rejected branch uses the R.string.ClaimRejected
+        // resource (not the Result message), so stub it explicitly here.
+        when(resources.getString(R.string.ClaimRejected)).thenReturn("Claim rejected");
 
         JSONArray result = synchronizeService.processClaimResponse(Arrays.asList(rejectedResult));
 
@@ -231,7 +235,6 @@ public class SynchronizeServiceTest {
         // Mock the FetchClaims class
         FetchClaims fetchClaims = mock(FetchClaims.class);
         when(fetchClaims.execute(
-                eq(global.getOfficerCode()),
                 any(Claim.Status.class),
                 any(Date.class),
                 any(Date.class),
@@ -241,7 +244,6 @@ public class SynchronizeServiceTest {
         
         // When
         List<Claim> claims = fetchClaims.execute(
-                global.getOfficerCode(),
                 Claim.Status.PROCESSED,
                 new Date(),
                 new Date(),
@@ -273,7 +275,6 @@ public class SynchronizeServiceTest {
         assertThrows(Exception.class, () -> {
             // This should fail because there's no network
             new FetchClaims().execute(
-                    global.getOfficerCode(),
                     Claim.Status.PROCESSED,
                     new Date(),
                     new Date(),
