@@ -4,9 +4,13 @@ buildscript {
 
     repositories {
         google()
-        mavenCentral()
+        mavenCentral {
+            url = uri(providers.environmentVariable('MAVEN_CENTRAL_MIRROR_URL').getOrElse(url.toString()))
+        }
     }
     dependencies {
+        // Load the Android Gradle plugin's Guava before the older copy embedded in Apollo's plugin.
+        classpath 'com.google.guava:guava:33.3.1-jre'
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.apollographql.apollo:apollo-gradle-plugin:2.5.14'
 
@@ -18,7 +22,9 @@ buildscript {
 allprojects {
     repositories {
         google()
-        mavenCentral()
+        mavenCentral {
+            url = uri(providers.environmentVariable('MAVEN_CENTRAL_MIRROR_URL').getOrElse(url.toString()))
+        }
     }
 }
 

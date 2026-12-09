@@ -11,8 +11,6 @@ static def getDate() {
 }
 
 repositories {
-    mavenCentral()
-
     maven {
         url "https://raw.github.com/embarkmobile/zxing-android-minimal/mvn-repo/maven-repository/"
     }
@@ -206,6 +204,12 @@ apollo {
 }
 
 tasks.withType(Test).configureEach {
+    def mavenCentralMirror = providers.environmentVariable('MAVEN_CENTRAL_MIRROR_URL').orNull
+    if (mavenCentralMirror) {
+        systemProperty 'robolectric.dependency.repo.url', mavenCentralMirror
+    }
+    // File logging can access Android storage while Robolectric tears down its application.
+    systemProperty 'openimis.disableFileLogging', 'true'
     maxHeapSize = "1536m"
     maxParallelForks = 1
     forkEvery = 50

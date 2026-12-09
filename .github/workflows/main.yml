@@ -14,6 +14,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      MAVEN_CENTRAL_MIRROR_URL: https://maven-central.storage-download.googleapis.com/maven2/
 
     steps:
       - uses: actions/checkout@v5
