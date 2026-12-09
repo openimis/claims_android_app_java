@@ -26,7 +26,6 @@ public class SettingsActivity extends ImisActivity {
     EditText etRarPassword;
     private String salt, password;
     public static String generatedSalt;
-    Global global;
     private Switch mode_switch;
     SharedPreferences sharedPreferences;
     SharedPreferences.Editor editor;
