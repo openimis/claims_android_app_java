@@ -25,6 +25,7 @@ import java.util.Locale;
  */
 public class Log {
     public static final boolean isLoggingEnabled = BuildConfig.LOGGING_ENABLED;
+    private static final boolean FILE_LOGGING_ENABLED = !Boolean.getBoolean("openimis.disableFileLogging");
 
     private static final String logFilePrefix = "log-";
     private static final String logExportFileName = "logs.zip";
@@ -83,7 +84,7 @@ public class Log {
                     android.util.Log.println(level, tag, msg);
                 }
 
-                if (level >= BuildConfig.FILE_LOG_LEVEL) {
+                if (FILE_LOGGING_ENABLED && level >= BuildConfig.FILE_LOG_LEVEL) {
                     storeLog(tag, msg, level);
                 }
             }).start();
